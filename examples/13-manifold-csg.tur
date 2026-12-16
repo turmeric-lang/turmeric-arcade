@@ -15,7 +15,10 @@
                                                :subdir "spices/manifold"}
                         "manifold-raylib" #map{:url "https://github.com/turmeric-lang/turmeric-spices"
                                                :ref "93e91d822c0ea09f03aeb33543e9e0381fad6cfa"
-                                               :subdir "spices/manifold-raylib"}})
+                                               :subdir "spices/manifold-raylib"}
+                        "arcade"          #map{:url "https://github.com/turmeric-lang/turmeric-arcade"
+                                               :ref "main"
+                                               :subdir "spices/arcade"}})
 
 (defmodule manifold-csg
   (export)
@@ -30,6 +33,7 @@
   (import raylib/models         :refer [draw-model])
   (import raylib/text           :refer [draw-text])
   (import raylib/color          :refer [color white])
+  (import arcade/screen         :refer [screen-width screen-height target-fps])
 
   (def camera-orbital 2)
 
@@ -42,8 +46,8 @@
                        (rotate (drill) 0.0 90.0 0.0))))
 
   (defn main [] : int
-    (init-window 480 270 "manifold csg")
-    (set-target-fps 60)
+    (init-window screen-width screen-height "manifold csg")
+    (set-target-fps target-fps)
     (let [p     (part)
           cam   (frame-camera p)
           model (solid->model p)

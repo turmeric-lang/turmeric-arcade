@@ -16,7 +16,10 @@
                                           :subdir "spices/ecs"}
                         "ecs-raylib" #map{:url "https://github.com/turmeric-lang/turmeric-spices"
                                           :ref "be6690dcecfe52b7753147e6e5d1504fc18fa309"
-                                          :subdir "spices/ecs-raylib"}})
+                                          :subdir "spices/ecs-raylib"}
+                        "arcade"     #map{:url "https://github.com/turmeric-lang/turmeric-arcade"
+                                          :ref "main"
+                                          :subdir "spices/arcade"}})
 
 (defmodule ecs-circles
   (export)
@@ -37,8 +40,11 @@
   (import raylib/text           :refer [draw-text])
   (import raylib/shapes         :refer [draw-rectangle])
   (import raylib/input          :refer [is-key-pressed])
+  (import arcade/screen         :refer [screen-width screen-height target-fps])
 
   (def key-space 32)
+  (def court-w (int->float screen-width))   ; the pane, as floats
+  (def court-h (int->float screen-height))
 
   ;; The world: one dense store per component.
   (defworld Scene [Pos2 Vel2 Radius Tint])
@@ -57,8 +63,8 @@
             vx (vel2-x (:: v Vel2))
             vy (vel2-y (:: v Vel2))
             rv (radius-value (:: r Radius))
-            fx (or (and (< px rv) (< vx 0.0)) (and (> px (- 480.0 rv)) (> vx 0.0)))
-            fy (or (and (< py rv) (< vy 0.0)) (and (> py (- 270.0 rv)) (> vy 0.0)))]
+            fx (or (and (< px rv) (< vx 0.0)) (and (> px (- court-w rv)) (> vx 0.0)))
+            fy (or (and (< py rv) (< vy 0.0)) (and (> py (- court-h rv)) (> vy 0.0)))]
         (dense-set! (.Vel2 w) e (vel2-make (if fx (- 0.0 vx) vx) (if fy (- 0.0 vy) vy))))))
 
   ;; The next value of a linear congruential generator, and a float in
@@ -75,7 +81,7 @@
               ix (entity-index e)
               s1 (lcg s) s2 (lcg s1) s3 (lcg s2) s4 (lcg s3) s5 (lcg s4) s6 (lcg s5)
               r  (between s5 3.0 9.0)]
-          (dense-set! (.Pos2 w) ix (pos2-make (between s1 r (- 480.0 r)) (between s2 r (- 270.0 r))))
+          (dense-set! (.Pos2 w) ix (pos2-make (between s1 r (- court-w r)) (between s2 r (- court-h r))))
           (dense-set! (.Vel2 w) ix (vel2-make (between s3 -120.0 120.0) (between s4 -120.0 120.0)))
           (dense-set! (.Radius w) ix (radius-make r))
           (dense-set! (.Tint w) ix (tint-make (vec-get palette (mod (/ s6 65536) 5))))
@@ -99,7 +105,7 @@
       (let [^mut seed (spawn! w 200 2024 palette)
             ^mut n    200
             ^mut text (count-line 200)]
-        (with-game-loop w "ecs circles" 480 270 60
+        (with-game-loop w "ecs circles" screen-width screen-height target-fps
           (do
             (when (is-key-pressed key-space)
               (set! seed (spawn! w 50 seed palette))

@@ -11,11 +11,14 @@
 ;;; so it returns and the program ends. 07-bouncing-ball is the native twin.
 (defscript :spices #map{"raylib" #map{:url "https://github.com/turmeric-lang/turmeric-spices"
                                       :ref "be6690dcecfe52b7753147e6e5d1504fc18fa309"
-                                      :subdir "spices/raylib"}})
+                                      :subdir "spices/raylib"}
+                        "arcade" #map{:url "https://github.com/turmeric-lang/turmeric-arcade"
+                                      :ref "main"
+                                      :subdir "spices/arcade"}})
 
 (defmodule bouncing-ball-callback
   (export)
-  (load "stdlib/math.tur")   ; float->int
+  (load "stdlib/math.tur")   ; float->int, int->float
   (import raylib/core   :refer [init-window begin-drawing end-drawing
                                 clear-background get-frame-time])
   (import raylib/shapes :refer [draw-circle])
@@ -23,11 +26,13 @@
   (import raylib/input  :refer [is-key-down is-key-pressed])
   (import raylib/color  :refer [raywhite black orange])
   (import raylib/web    :refer [with-web-game-loop])
+  (import arcade/screen :refer [screen-width screen-height target-fps])
 
   (def key-right 262) (def key-left 263) (def key-down 264) (def key-up 265)
   (def key-r 82)
   (def radius 12.0)
-  (def right-wall 468.0) (def bottom-wall 258.0)   ; the size, less the radius
+  (def right-wall  (- (int->float screen-width) radius))    ; the pane, less
+  (def bottom-wall (- (int->float screen-height) radius))   ; the radius
   (def push 300.0)
 
   ;; The frame's state, and its colours made once (raylib's colours are heap
@@ -40,7 +45,7 @@
   (def ball (orange))
 
   (defn main [] : int
-    (with-web-game-loop 0 "bouncing ball" 480 270 60
+    (with-web-game-loop 0 "bouncing ball" screen-width screen-height target-fps
       (do
         (when (is-key-down key-left)  (set! vx (- vx (* push dt))))
         (when (is-key-down key-right) (set! vx (+ vx (* push dt))))

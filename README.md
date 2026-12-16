@@ -51,18 +51,23 @@ of `web/screen.js`.
 
 A program is an ordinary Turmeric module with a `main`. Its first form may be
 a `defscript` header naming the spices it uses -- the Spices menu writes one,
-pinned to the turmeric-spices commit the engine's packages were built from:
+pinned to the turmeric-spices commit the engine's packages were built from,
+and naming this repository's `main` for its own `arcade` spice:
 
 ```turmeric
 (defscript :spices #map{"raylib" #map{:url "https://github.com/turmeric-lang/turmeric-spices"
-                                      :ref "<commit>" :subdir "spices/raylib"}})
+                                      :ref "<commit>" :subdir "spices/raylib"}
+                        "arcade" #map{:url "https://github.com/turmeric-lang/turmeric-arcade"
+                                      :ref "main" :subdir "spices/arcade"}})
 (defmodule ball
   (export)
-  (import raylib/core  :refer [init-window window-should-close begin-drawing
-                               end-drawing clear-background])
-  (import raylib/color :refer [raywhite])
+  (import raylib/core   :refer [init-window window-should-close begin-drawing
+                                end-drawing clear-background set-target-fps])
+  (import raylib/color  :refer [raywhite])
+  (import arcade/screen :refer [screen-width screen-height target-fps])
   (defn main [] : int
-    (init-window 480 270 "ball")
+    (init-window screen-width screen-height "ball")
+    (set-target-fps target-fps)
     (let [bg (raywhite)]
       (while (not (window-should-close))
         (begin-drawing)
@@ -83,7 +88,11 @@ pinned to the turmeric-spices commit the engine's packages were built from:
   callback style -- `run-main-loop`, or `with-web-game-loop` from
   `raylib/web` -- hands the browser a closure to call every frame; `main`
   returns at once, so keep the frame's state in globals or the closure.
-- **The pane is 480x270.** Keys and the mouse reach the program once the
+- **The pane is 480x270**, and `arcade/screen` says so: `screen-width`,
+  `screen-height`, and `target-fps` (60), the frame rate the examples ask
+  raylib for. They are this repository's own spice, `spices/arcade`,
+  packaged beside the engine's; lay a program out from them rather than from
+  the numbers, as the examples do. Keys and the mouse reach the program once the
   canvas has focus (a click on it). On a phone a tap is a click; there is no
   keyboard, so the examples that need keys need one. A phone shows two
   views, Code and Run (the screen over the console); Run switches to Run.
@@ -197,6 +206,8 @@ build). The recipes are thin wrappers: `scripts/fetch-engine.sh` and the
 scripts/engine.lock        the turmeric, turmeric-spices and raylib refs and emsdk version the engine is built from
 Justfile                   the common tasks (`just` lists them)
 scripts/fetch-engine.sh    builds the engine into web/public/engine/ (with spices/ and spices.js)
+scripts/add-arcade-spices.py  packs spices/ beside the engine's packages, with their hover docs
+spices/arcade/             the arcade spice: arcade/screen's screen-width, screen-height, target-fps
 scripts/subset-iosevka.sh  regenerates web/fonts/ (the C playground's script, this repo's paths)
 examples/                  the Examples menu: one program per file, titled by its ;;; header
 web/index.html, main.js    the page: editor, Run/Stop, Examples, console
@@ -207,7 +218,8 @@ web/editor-palette.json    the Turmeric token colours, a copy of turmeric's web/
 web/share.js, share-codec.js  share links: #code= (Try Turmeric's format), kept current, Share copies it;
                            ?example=NAME[&run] for an unedited example
 web/spices-menu.js         the Spices menu: ticks declare a spice in the program's defscript header
-web/defscript.js           reads and rewrites that header (pinned to the engine's turmeric-spices commit)
+web/defscript.js           reads and rewrites that header (pinned to the engine's turmeric-spices commit,
+                           or to where an index entry's `source` says a spice lives)
 web/lsp-client.js          the Monaco adapter for `tur lsp`, from Try's (its worker URL an option);
                            the server is engine/lsp-worker.js, started on the editor's first focus
 web/screen.html, screen.js the screen pane's shell, one run per iframe

@@ -22,11 +22,11 @@ test.describe('the Symbols panel', () => {
         const rows = (await outline(page)).rows;
         const names = rows.map((r) => r.name);
         // pong's own definitions, in the order the file has them.
-        const want = ['key-space', 'width', 'pad-speed', 'radius', 'move-paddle', 'hits?', 'score-line', 'main'];
+        const want = ['key-space', 'pad-speed', 'radius', 'court-w', 'move-paddle', 'hits?', 'score-line', 'main'];
         expect(want.every((n) => names.includes(n))).toBe(true);
         expect(want.map((n) => names.indexOf(n))).toEqual([...want.map((n) => names.indexOf(n))].sort((a, b) => a - b));
         expect(rows.find((r) => r.name === 'move-paddle').kind).toBe('function');
-        expect(rows.find((r) => r.name === 'width').kind).toBe('value');
+        expect(rows.find((r) => r.name === 'court-w').kind).toBe('value');
         // A row puts the caret on the definition and closes the panel.
         await page.locator('#symbols-list .symbol-item', { hasText: 'hits?' }).click();
         await expect(page.locator('#symbols')).not.toHaveAttribute('open', '');

@@ -1,0 +1,37 @@
+;;; arcade/screen -- the size and frame rate of turmeric-arcade's screen pane.
+;;;
+;;; The page's canvas is 480 by 270 pixels, scaled to fit the pane, and the
+;;; examples ask raylib for 60 frames a second.  A program that opens its
+;;; window with these, and lays itself out from them, matches the page and
+;;; the same file run natively alike.
+;;;
+;;; Example:
+;;;   (init-window screen-width screen-height "my game")
+;;;   (set-target-fps target-fps)
+;;;
+;;; Since: arcade 0.1.0
+;; The values are the page's: web/screen.html sizes the canvas, and the
+;; README's "The pane is 480x270" describes it.  Change all three together.
+(defmodule arcade/screen
+  (export screen-width screen-height target-fps)
+  ;;; screen-width -- the width of the arcade's screen, in pixels: 480.
+  ;;;
+  ;;; Example:
+  ;;;   (init-window screen-width screen-height "pong")
+  ;;;
+  ;;; Since: arcade 0.1.0
+  (def screen-width 480)
+  ;;; screen-height -- the height of the arcade's screen, in pixels: 270.
+  ;;;
+  ;;; Example:
+  ;;;   (draw-line 140 0 140 screen-height edge)
+  ;;;
+  ;;; Since: arcade 0.1.0
+  (def screen-height 270)
+  ;;; target-fps -- the frame rate the examples ask raylib for: 60.
+  ;;;
+  ;;; Example:
+  ;;;   (set-target-fps target-fps)
+  ;;;
+  ;;; Since: arcade 0.1.0
+  (def target-fps 60))

@@ -5,7 +5,9 @@
 // as the program is edited, because the buffer is the source of truth.  The
 // header pins each spice to the turmeric-spices commit the engine's packages
 // were built from (engine.json), so the program copied out of the page
-// fetches the same sources natively.
+// fetches the same sources natively -- except a spice whose index entry says
+// where it lives (`source`: the arcade's own, from this repository), which
+// the header names there.
 
 import { headerSpices, setHeaderSpices } from './defscript.js';
 
@@ -23,6 +25,7 @@ export async function initSpicesMenu(editor, listEl) {
         if (eng.spices && /^[0-9a-f]{40}$/.test(eng.spices)) ref = eng.spices;
     } catch (_) { /* no engine: an empty menu */ }
     const offered = spices.map((s) => s.name);
+    const sources = new Map(spices.filter((s) => s.source).map((s) => [s.name, s.source]));
 
     listEl.replaceChildren();
     if (!spices.length) {
@@ -40,7 +43,7 @@ export async function initSpicesMenu(editor, listEl) {
         box.value = s.name;
         box.addEventListener('change', () => {
             const names = offered.filter((n) => boxes.get(n).checked);
-            const next = setHeaderSpices(editor.getValue(), names, offered, ref);
+            const next = setHeaderSpices(editor.getValue(), names, offered, ref, sources);
             if (next === null) {
                 box.checked = !box.checked;
                 label.title = 'The program\'s defscript header is not one this menu can edit';

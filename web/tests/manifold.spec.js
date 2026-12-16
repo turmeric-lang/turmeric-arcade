@@ -16,7 +16,7 @@ test.skip(!HAVE_ENGINE && !process.env.CI, 'web/public/engine is not built; run 
 
 const consoleEl = (page) => page.locator('#console');
 const example = (name) => readFileSync(new URL(`../../examples/${name}.tur`, import.meta.url), 'utf8');
-const SPICES = ['manifold', 'manifold-raylib', 'math', 'raylib'];
+const SPICES = ['arcade', 'manifold', 'manifold-raylib', 'math', 'raylib'];
 const BACKGROUND = [32, 34, 40];
 
 async function open(page) {

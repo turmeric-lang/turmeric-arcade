@@ -6,14 +6,15 @@
 ;;; running". This is the form for a browser without JSPI.
 (defmodule cb
   (export)
-  (import raylib/core  :refer [init-window begin-drawing end-drawing clear-background])
-  (import raylib/color :refer [raywhite])
-  (import raylib/web   :refer [run-main-loop])
+  (import raylib/core   :refer [init-window begin-drawing end-drawing clear-background])
+  (import raylib/color  :refer [raywhite])
+  (import raylib/web    :refer [run-main-loop])
+  (import arcade/screen :refer [screen-width screen-height])
 
   (def ^mut n 0)
 
   (defn main [] : int
-    (init-window 480 270 "cb")
+    (init-window screen-width screen-height "cb")
     (run-main-loop (fn [] : unit
                      (begin-drawing)
                      (clear-background (raywhite))

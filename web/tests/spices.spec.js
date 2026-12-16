@@ -42,7 +42,8 @@ test('ticking a spice writes a pinned defscript header, and the program still ru
         + `:ref "${ENGINE.spices}" :subdir "spices/raylib"}})\n;;; hello-raylib`)).toBe(true);
     await page.evaluate(() => window.arcade.run());
     await page.waitForFunction(() => !!window.arcade.lastBoot, null, { timeout: 45_000 });
-    expect((await page.evaluate(() => window.arcade.lastBoot)).spices).toEqual(['math', 'raylib']);
+    // hello-raylib sizes its window from arcade/screen, so arcade is mounted too.
+    expect([...(await page.evaluate(() => window.arcade.lastBoot)).spices].sort()).toEqual(['arcade', 'math', 'raylib']);
     await expect(page.locator('#console')).toContainText('Device initialized successfully', { timeout: 60_000 });
     await expect(page.locator('#console .err')).toHaveCount(0);
 });
@@ -68,4 +69,16 @@ test('the boxes follow a header edited by hand', async ({ page }) => {
     const src = await source(page);
     expect(src).toContain('"math" #map{:path "../math"}');
     expect(src).toContain('"raylib" #map{:url');
+});
+
+test('the arcade spice is written from this repository, not turmeric-spices', async ({ page }) => {
+    const arcade = OFFERED.find((s) => s.name === 'arcade');
+    if (process.env.CI) expect(arcade, 'the engine packages no arcade spice').toBeTruthy();
+    test.skip(!arcade, 'web/public/engine has no arcade spice; run scripts/fetch-engine.sh');
+    await open(page);
+    await box(page, 'arcade').check();
+    expect(await source(page)).toContain('"arcade" #map{:url "https://github.com/turmeric-lang/turmeric-arcade" '
+        + ':ref "main" :subdir "spices/arcade"}');
+    await box(page, 'arcade').uncheck();
+    expect(await source(page)).toBe(HELLO);
 });

@@ -4,15 +4,18 @@
 ;;; arrow keys push it, R puts it back. Its state is four ^mut let bindings
 ;;; updated with set! (a plain binding is immutable).
 ;;;
-;;; The header names the spice it uses, so the same file runs natively:
+;;; The header names the spices it uses, so the same file runs natively:
 ;;;   tur --enable=script-deps run 07-bouncing-ball.tur
 (defscript :spices #map{"raylib" #map{:url "https://github.com/turmeric-lang/turmeric-spices"
                                       :ref "be6690dcecfe52b7753147e6e5d1504fc18fa309"
-                                      :subdir "spices/raylib"}})
+                                      :subdir "spices/raylib"}
+                        "arcade" #map{:url "https://github.com/turmeric-lang/turmeric-arcade"
+                                      :ref "main"
+                                      :subdir "spices/arcade"}})
 
 (defmodule bouncing-ball
   (export)
-  (load "stdlib/math.tur")   ; float->int
+  (load "stdlib/math.tur")   ; float->int, int->float
   (import raylib/core   :refer [init-window window-should-close begin-drawing
                                 end-drawing clear-background set-target-fps
                                 get-frame-time])
@@ -20,16 +23,18 @@
   (import raylib/text   :refer [draw-text])
   (import raylib/input  :refer [is-key-down is-key-pressed])
   (import raylib/color  :refer [raywhite black orange])
+  (import arcade/screen :refer [screen-width screen-height target-fps])
 
   (def key-right 262) (def key-left 263) (def key-down 264) (def key-up 265)
   (def key-r 82)
-  (def width 480) (def height 270) (def radius 12.0)
-  (def right-wall 468.0) (def bottom-wall 258.0)   ; the size, less the radius
+  (def radius 12.0)
+  (def right-wall  (- (int->float screen-width) radius))    ; the pane, less
+  (def bottom-wall (- (int->float screen-height) radius))   ; the radius
   (def push 300.0)
 
   (defn main [] : int
-    (init-window width height "bouncing ball")
-    (set-target-fps 60)
+    (init-window screen-width screen-height "bouncing ball")
+    (set-target-fps target-fps)
     ;; raylib's colours are heap handles: make them once, not every frame.
     (let [bg     (raywhite)
           ink    (black)

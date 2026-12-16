@@ -14,12 +14,13 @@
 #
 # TURMERIC_DIR is a turmeric checkout at scripts/engine.lock's TURMERIC_REF
 # (default ../turmeric; the script says so, and goes on, when the checkout is
-# at another commit).  turmeric-spices and raylib are checked out at the
-# lock's SPICES_REF and RAYLIB_REF under .engine-deps/ (gitignored) unless
-# these name checkouts to use instead:
+# at another commit).  turmeric-spices, raylib and Manifold are checked out
+# at the lock's SPICES_REF, RAYLIB_REF and MANIFOLD_REF under .engine-deps/
+# (gitignored) unless these name checkouts to use instead:
 #
 #   ARCADE_SPICES=<turmeric-spices checkout>
 #   ARCADE_RAYLIB=<raylib checkout>
+#   ARCADE_MANIFOLD=<Manifold checkout>
 #
 # Needs the emsdk environment (emcc on PATH), cmake, python3, make and git.
 # The first build compiles the whole module (about a minute); a rerun relinks.
@@ -55,15 +56,21 @@ if [ -z "$RAYLIB" ]; then
   RAYLIB=$DEPS/raylib
   checkout "$RAYLIB" https://github.com/raysan5/raylib "$RAYLIB_REF"
 fi
+MANIFOLD=${ARCADE_MANIFOLD:-}
+if [ -z "$MANIFOLD" ]; then
+  MANIFOLD=$DEPS/manifold
+  checkout "$MANIFOLD" https://github.com/elalish/manifold "$MANIFOLD_REF"
+fi
 SPICES=$(cd "$SPICES" && pwd)
 RAYLIB=$(cd "$RAYLIB" && pwd)
+MANIFOLD=$(cd "$MANIFOLD" && pwd)
 
 BUILD=$TUR/build-wasm
 # TUR_ARCADE_RAYLIB_LIB is cleared: a prebuilt archive left in the build's
 # cache would otherwise be linked instead of the RAYLIB_REF checkout's.
 cmake -S "$TUR" -B "$BUILD" -DTUR_WASM=ON -DTUR_WASM_ARCADE=ON \
       -DTUR_ARCADE_RAYLIB_SRC="$RAYLIB" -DTUR_ARCADE_SPICES="$SPICES" \
-      -DTUR_ARCADE_RAYLIB_LIB= \
+      -DTUR_ARCADE_RAYLIB_LIB= -DTUR_ARCADE_MANIFOLD_SRC="$MANIFOLD" \
       -DCMAKE_POLICY_VERSION_MINIMUM=3.5 > /dev/null
 cmake --build "$BUILD" --target tur_wasm_arcade
 OUT=$BUILD/wasm-arcade/wasm-jit
@@ -81,7 +88,7 @@ rm -rf "$DEST/spices"
 cp -R "$OUT/spices" "$DEST/spices"
 grep -q _turi_wasm_lsp_request "$DEST/turmeric.js" || { echo "fetch-engine: turmeric.js carries no language server" >&2; exit 1; }
 grep -q promising "$DEST/turmeric-jit.js" || { echo "fetch-engine: the module is not a JSPI build (no promising export)" >&2; exit 1; }
-printf '{"turmeric":"%s","spices":"%s","raylib":"%s","version":"%s","built":"%s"}\n' \
-  "$HEAD" "$(git -C "$SPICES" rev-parse HEAD 2>/dev/null || echo unknown)" "$RAYLIB_REF" \
+printf '{"turmeric":"%s","spices":"%s","raylib":"%s","manifold":"%s","version":"%s","built":"%s"}\n' \
+  "$HEAD" "$(git -C "$SPICES" rev-parse HEAD 2>/dev/null || echo unknown)" "$RAYLIB_REF" "$MANIFOLD_REF" \
   "$(tr -d '\n' < "$TUR/VERSION")" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$DEST/engine.json"
-echo "fetch-engine: $DEST ($(du -h "$DEST/turmeric-jit.wasm" | cut -f1) wasm, turmeric $(cut -c1-12 <<<"$HEAD"), raylib $RAYLIB_REF)"
+echo "fetch-engine: $DEST ($(du -h "$DEST/turmeric-jit.wasm" | cut -f1) wasm, turmeric $(cut -c1-12 <<<"$HEAD"), raylib $RAYLIB_REF, manifold $MANIFOLD_REF)"

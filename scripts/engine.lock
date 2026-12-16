@@ -4,16 +4,23 @@
 # target builds the engine: the JSPI browser JIT module with raylib linked in
 # (tools/wasm-jit/arcade/), the spice packages beside it, and the language
 # server's worker with the stock module it runs (turmeric#1445), and since
-# turmeric#1449 each packaged spice's own C (raygui) linked in, and since
-# turmeric#1455 doc-names.json, the hover's one-line docs.  A commit on
+# turmeric#1449 each packaged spice's own C (raygui) linked in.  A commit on
 # main: no release tag carries the target yet (v0.73.0 predates it), so this
-# moves to the first one that does.
-TURMERIC_REF=e6b535539a71b062e0bd2b575a5bbd9798f066d2
+# moves to the first one that does.  For now, the head of turmeric#1536,
+# which links Manifold; it moves to that PR's merge commit before this
+# merges.
+TURMERIC_REF=feb607395c2b1f117a27fe761537febd2d3e14a9
 # The turmeric-spices commit whose spices (raylib math raygui ecs
-# ecs-raylib) are packaged beside the engine; turmeric-spices#133, whose ecs
-# reads a stdlib vector right on wasm32.
-SPICES_REF=be6690dcecfe52b7753147e6e5d1504fc18fa309
+# ecs-raylib manifold manifold-raylib) are packaged beside the engine: for
+# now the head of turmeric-spices#141, which adds manifold-raylib and its
+# web shaders; it moves to that PR's merge commit before this merges.
+SPICES_REF=6f6565a48d8eb62583213c82375b7dd4a14a7821
 # raylib, at the ref the raylib spice's :cmake-deps pins.
 RAYLIB_REF=5.5
+# Manifold, at the ref the manifold spice's :cmake-deps pins.  The engine
+# links its web build (turmeric's tools/wasm-jit/arcade/build-manifold.sh:
+# no oneTBB, so it runs on the calling thread) and packages the manifold and
+# manifold-raylib spices.
+MANIFOLD_REF=v3.5.5
 # The Emscripten SDK the module is built with: the same pin turmeric's CI uses.
 EMSDK_VERSION=6.0.10

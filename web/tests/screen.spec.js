@@ -115,7 +115,10 @@ test('the Examples menu is the examples/ tree, in file order', async ({ page }) 
                              'A loop that sleeps between steps', 'Fibonacci',
                              'Bouncing ball', 'Bouncing ball, as a frame callback', 'Pong',
                              "Conway's Life", 'A second spice: raygui',
-                             'A third spice: entities and systems']);
+                             'A third spice: entities and systems',
+                             'Solids from booleans (manifold)',
+                             'A 2D shape, extruded and twisted (manifold)',
+                             'A solid from a function (manifold)']);
     await page.selectOption('#examples', 'hello');
     await page.click('#run-btn');
     await expect(consoleEl(page)).toContainText('hello, arcade', { timeout: 45_000 });

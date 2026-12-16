@@ -5,8 +5,9 @@ language, at **play.turmeric-lang.com**: write a program in the browser and run
 it on the compiler's own engine, with a screen for it to draw on.
 
 > Status: P4. The engine is turmeric's arcade module (its `tur_wasm_arcade`
-> target: the JSPI JIT module with raylib's web archive and raygui linked in,
-> and the raylib, math, raygui, ecs and ecs-raylib spices as packages), built in
+> target: the JSPI JIT module with raylib's web archive, raygui and Manifold
+> linked in, and the raylib, math, raygui, ecs, ecs-raylib, manifold and
+> manifold-raylib spices as packages), built in
 > CI from the commit `scripts/engine.lock` pins. The page has Monaco with the
 > language server, a Spices menu, share links, light and dark themes, and the
 > screen pane; the Examples menu is the `examples/` tree, including the
@@ -127,20 +128,28 @@ The examples, in the order the menu lists them after the first six:
 | `10-life.tur` | a `vec` double-buffered at frame rate, the mouse through inline C, counts a native run prints too |
 | `11-raygui-tuner.tur` | a second spice: raygui's slider, checkbox and colour picker driving the ball; raygui's C is in the engine |
 | `12-ecs-circles.tur` | a third: 200 entities, systems written by ecs-raylib's macros and one by hand, Space for 50 more |
+| `13-manifold-csg.tur` | solid modeling (manifold, manifold-raylib): a cube cut by a sphere and drilled three ways, each original part in its own colour, orbiting; the volume and genus a native run prints |
+| `14-manifold-twist.tur` | a 2D polygon extruded with a twist and a taper; the arrow keys change sides and twist, and each change builds and uploads a new solid |
+| `15-manifold-gyroid.tur` | a solid from a function: manifold's level set calls a Turmeric closure at every grid point (about 1.5 s here, boot included), clipped to a sphere |
 
 A spice the engine carries is either all Turmeric (math, ecs, ecs-raylib),
 mounted from its package when a program names it, or has C of its own
-(raylib, raygui), which is linked into the engine; adding one of the latter
-is a turmeric change (`TUR_ARCADE_SPICE_LIST` in its
-`tools/wasm-jit/arcade/build.sh`), not a page change.
+(raylib, raygui, manifold, manifold-raylib), which is linked into the
+engine; adding one of the latter is a turmeric change
+(`TUR_ARCADE_SPICE_LIST` in its `tools/wasm-jit/arcade/build.sh`), not a
+page change. manifold also links Manifold itself, a C++ library, built for
+the web by turmeric's `tools/wasm-jit/arcade/build-manifold.sh` at the
+lock's `MANIFOLD_REF`. oneTBB does not build for the web, so there manifold
+does all its work on the calling thread.
 
 ## Building
 
 The engine is built from a turmeric checkout at the commit
 `scripts/engine.lock` names (turmeric publishes no JSPI module yet), with the
-Emscripten version the lock names. turmeric-spices and raylib are checked out
-at the lock's `SPICES_REF` and `RAYLIB_REF` under `.engine-deps/` (or name
-your own with `ARCADE_SPICES=` / `ARCADE_RAYLIB=`).
+Emscripten version the lock names. turmeric-spices, raylib and Manifold are
+checked out at the lock's `SPICES_REF`, `RAYLIB_REF` and `MANIFOLD_REF` under
+`.engine-deps/` (or name your own with `ARCADE_SPICES=` / `ARCADE_RAYLIB=` /
+`ARCADE_MANIFOLD=`).
 
 ### Setting up from scratch
 

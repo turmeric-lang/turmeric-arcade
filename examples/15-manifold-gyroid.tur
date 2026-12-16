@@ -1,0 +1,73 @@
+;;; manifold-gyroid -- A solid from a function (manifold)
+;;;
+;;; A gyroid lattice -- the surface sin x cos y + sin y cos z + sin z cos x = 0,
+;;; thickened into a sheet -- clipped to a sphere. manifold/sdf's level-set
+;;; meshes wherever a function of position is positive: manifold samples the
+;;; function on a grid and calls it, a Turmeric closure, from its C++. The
+;;; grid is coarse because the page interprets the function; natively a much
+;;; finer one is quick. The console has the triangle count.
+;;;
+;;; The header names the spices it uses, so the same file runs natively:
+;;;   tur --enable=script-deps run 15-manifold-gyroid.tur
+(defscript :spices #map{"raylib"          #map{:url "https://github.com/turmeric-lang/turmeric-spices"
+                                               :ref "062570bff35ee860e17c52fc833694fb5fb8fb05"
+                                               :subdir "spices/raylib"}
+                        "manifold"        #map{:url "https://github.com/turmeric-lang/turmeric-spices"
+                                               :ref "062570bff35ee860e17c52fc833694fb5fb8fb05"
+                                               :subdir "spices/manifold"}
+                        "manifold-raylib" #map{:url "https://github.com/turmeric-lang/turmeric-spices"
+                                               :ref "062570bff35ee860e17c52fc833694fb5fb8fb05"
+                                               :subdir "spices/manifold-raylib"}})
+
+(defmodule manifold-gyroid
+  (export)
+  (load "stdlib/math.tur")        ; sin, cos
+  (import manifold/types        :refer [Solid Box3])
+  (import manifold/solid        :refer [sphere intersection solid-free num-tri])
+  (import manifold/sdf          :refer [level-set])
+  (import manifold-raylib/view  :refer [solid->model unload-solid-model frame-camera])
+  (import raylib/core           :refer [init-window window-should-close begin-drawing
+                                        end-drawing clear-background set-target-fps
+                                        begin-mode-3d end-mode-3d])
+  (import raylib/camera         :refer [update-camera])
+  (import raylib/models         :refer [draw-model])
+  (import raylib/text           :refer [draw-text])
+  (import raylib/color          :refer [color white])
+
+  (def camera-orbital 2)
+
+  ;; Positive inside, as manifold wants: within 0.4 of the gyroid surface.
+  (defn lattice [] : Solid
+    (level-set (fn [x : float y : float z : float] : float
+                 (let [s 2.0
+                       g (+ (* (sin (* s x)) (cos (* s y)))
+                            (+ (* (sin (* s y)) (cos (* s z)))
+                               (* (sin (* s z)) (cos (* s x)))))]
+                   (- 0.4 (if (< g 0.0) (- 0.0 g) g))))
+               (Box3 -2.6 -2.6 -2.6 2.6 2.6 2.6)
+               0.12
+               0.0
+               (None)))
+
+  (defn main [] : int
+    (init-window 480 270 "manifold gyroid")
+    (set-target-fps 60)
+    (let [part  (intersection (lattice) (sphere 2.5 64))
+          cam   (frame-camera part)
+          model (solid->model part)
+          bg    (color 32 34 40 255)
+          tint  (white)
+          ink   (color 200 200 200 255)]
+      (println (num-tri part))
+      (solid-free part)
+      (while (not (window-should-close))
+        (update-camera cam camera-orbital)
+        (begin-drawing)
+        (clear-background bg)
+        (begin-mode-3d cam)
+        (draw-model model 0.0 0.0 0.0 1.0 tint)
+        (end-mode-3d)
+        (draw-text "a gyroid, clipped to a sphere" 10 10 14 ink)
+        (end-drawing))
+      (unload-solid-model model))
+    0))

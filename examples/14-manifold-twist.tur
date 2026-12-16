@@ -1,0 +1,87 @@
+;;; manifold-twist -- A 2D shape, extruded and twisted (manifold)
+;;;
+;;; A regular polygon drawn in 2D (manifold/cross-section) and swept up into
+;;; a twisted, tapering column (manifold/extrude). Left and right change the
+;;; number of sides, up and down the twist; each change builds a new solid
+;;; and uploads it, and the console has its volume. Click the pane first so
+;;; it has the keys.
+;;;
+;;; The header names the spices it uses, so the same file runs natively:
+;;;   tur --enable=script-deps run 14-manifold-twist.tur
+(defscript :spices #map{"raylib"          #map{:url "https://github.com/turmeric-lang/turmeric-spices"
+                                               :ref "062570bff35ee860e17c52fc833694fb5fb8fb05"
+                                               :subdir "spices/raylib"}
+                        "manifold"        #map{:url "https://github.com/turmeric-lang/turmeric-spices"
+                                               :ref "062570bff35ee860e17c52fc833694fb5fb8fb05"
+                                               :subdir "spices/manifold"}
+                        "manifold-raylib" #map{:url "https://github.com/turmeric-lang/turmeric-spices"
+                                               :ref "062570bff35ee860e17c52fc833694fb5fb8fb05"
+                                               :subdir "spices/manifold-raylib"}})
+
+(defmodule manifold-twist
+  (export)
+  (import manifold/types        :refer [Solid])
+  (import manifold/solid        :refer [solid-free volume])
+  (import manifold/cross-section :as cs)
+  (import manifold/extrude      :refer [extrude])
+  (import manifold-raylib/view  :refer [solid->model unload-solid-model frame-camera])
+  (import raylib/core           :refer [init-window window-should-close begin-drawing
+                                        end-drawing clear-background set-target-fps
+                                        begin-mode-3d end-mode-3d])
+  (import raylib/camera         :refer [update-camera])
+  (import raylib/models         :refer [draw-model])
+  (import raylib/text           :refer [draw-text])
+  (import raylib/color          :refer [color white])
+  (import raylib/input          :refer [is-key-pressed])
+  (import raylib/types          :refer [Model])
+
+  (def camera-orbital 2)
+  (def key-right 262) (def key-left 263) (def key-down 264) (def key-up 265)
+
+  ;; A column of `sides` sides, turned `twist` degrees over its height and
+  ;; narrowing to 60% at the top.
+  (defn column [sides : int twist : float] : Solid
+    (extrude (cs/circle 1.0 sides) 3.0 32 twist 0.6 0.6))
+
+  ;; Report a new solid, upload it in place of the old model, and free it.
+  (defn remodel [old : Model s : Solid sides : int twist : float] : Model
+    (do (unload-solid-model old)
+        (println sides)
+        (println twist)
+        (println (volume s))
+        (let [m (solid->model s)]
+          (solid-free s)
+          m)))
+
+  (defn main [] : int
+    (init-window 480 270 "manifold twist")
+    (set-target-fps 60)
+    (let [first-part  (column 5 90.0)
+          cam         (frame-camera first-part)
+          ^mut sides  5
+          ^mut twist  90.0
+          ^mut model  (solid->model first-part)
+          bg          (color 32 34 40 255)
+          tint        (white)
+          ink         (color 200 200 200 255)]
+      (println (volume first-part))
+      (solid-free first-part)
+      (while (not (window-should-close))
+        (let [before-sides sides
+              before-twist twist]
+          (when (and (is-key-pressed key-right) (< sides 12)) (set! sides (+ sides 1)))
+          (when (and (is-key-pressed key-left) (> sides 3))   (set! sides (- sides 1)))
+          (when (is-key-pressed key-up)   (set! twist (+ twist 30.0)))
+          (when (is-key-pressed key-down) (set! twist (- twist 30.0)))
+          (when (or (not (= sides before-sides)) (not (= twist before-twist)))
+            (set! model (remodel model (column sides twist) sides twist))))
+        (update-camera cam camera-orbital)
+        (begin-drawing)
+        (clear-background bg)
+        (begin-mode-3d cam)
+        (draw-model model 0.0 0.0 0.0 1.0 tint)
+        (end-mode-3d)
+        (draw-text "left/right: sides   up/down: twist" 10 10 14 ink)
+        (end-drawing))
+      (unload-solid-model model))
+    0))

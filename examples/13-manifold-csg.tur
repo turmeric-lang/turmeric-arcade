@@ -1,0 +1,66 @@
+;;; manifold-csg -- Solids from booleans (manifold)
+;;;
+;;; Constructive solid geometry with the manifold spice: a cube cut down to
+;;; its intersection with a sphere, then drilled through along all three
+;;; axes. Each original part keeps its own colour, so every face shows which
+;;; solid made it. The camera orbits; the console has the volume and genus.
+;;;
+;;; The header names the spices it uses, so the same file runs natively:
+;;;   tur --enable=script-deps run 13-manifold-csg.tur
+(defscript :spices #map{"raylib"          #map{:url "https://github.com/turmeric-lang/turmeric-spices"
+                                               :ref "062570bff35ee860e17c52fc833694fb5fb8fb05"
+                                               :subdir "spices/raylib"}
+                        "manifold"        #map{:url "https://github.com/turmeric-lang/turmeric-spices"
+                                               :ref "062570bff35ee860e17c52fc833694fb5fb8fb05"
+                                               :subdir "spices/manifold"}
+                        "manifold-raylib" #map{:url "https://github.com/turmeric-lang/turmeric-spices"
+                                               :ref "062570bff35ee860e17c52fc833694fb5fb8fb05"
+                                               :subdir "spices/manifold-raylib"}})
+
+(defmodule manifold-csg
+  (export)
+  (import manifold/types        :refer [Solid])
+  (import manifold/solid        :refer [cube sphere cylinder intersection difference union
+                                        rotate solid-free volume genus])
+  (import manifold-raylib/view  :refer [solid->model unload-solid-model frame-camera])
+  (import raylib/core           :refer [init-window window-should-close begin-drawing
+                                        end-drawing clear-background set-target-fps
+                                        begin-mode-3d end-mode-3d])
+  (import raylib/camera         :refer [update-camera])
+  (import raylib/models         :refer [draw-model])
+  (import raylib/text           :refer [draw-text])
+  (import raylib/color          :refer [color white])
+
+  (def camera-orbital 2)
+
+  ;; A hole of radius 0.55 along z; rotated for x and y.
+  (defn drill [] : Solid (cylinder 3.0 0.55 0.55 48 true))
+
+  (defn part [] : Solid
+    (difference (intersection (cube 2.0 2.0 2.0 true) (sphere 1.35 64))
+                (union (union (drill) (rotate (drill) 90.0 0.0 0.0))
+                       (rotate (drill) 0.0 90.0 0.0))))
+
+  (defn main [] : int
+    (init-window 480 270 "manifold csg")
+    (set-target-fps 60)
+    (let [p     (part)
+          cam   (frame-camera p)
+          model (solid->model p)
+          bg    (color 32 34 40 255)
+          tint  (white)
+          ink   (color 200 200 200 255)]
+      (println (volume p))
+      (println (genus p))
+      (solid-free p)
+      (while (not (window-should-close))
+        (update-camera cam camera-orbital)
+        (begin-drawing)
+        (clear-background bg)
+        (begin-mode-3d cam)
+        (draw-model model 0.0 0.0 0.0 1.0 tint)
+        (end-mode-3d)
+        (draw-text "a cube, a sphere and three drills" 10 10 14 ink)
+        (end-drawing))
+      (unload-solid-model model))
+    0))

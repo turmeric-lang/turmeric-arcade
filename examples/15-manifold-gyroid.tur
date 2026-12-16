@@ -10,13 +10,13 @@
 ;;; The header names the spices it uses, so the same file runs natively:
 ;;;   tur --enable=script-deps run 15-manifold-gyroid.tur
 (defscript :spices #map{"raylib"          #map{:url "https://github.com/turmeric-lang/turmeric-spices"
-                                               :ref "062570bff35ee860e17c52fc833694fb5fb8fb05"
+                                               :ref "6f6565a48d8eb62583213c82375b7dd4a14a7821"
                                                :subdir "spices/raylib"}
                         "manifold"        #map{:url "https://github.com/turmeric-lang/turmeric-spices"
-                                               :ref "062570bff35ee860e17c52fc833694fb5fb8fb05"
+                                               :ref "6f6565a48d8eb62583213c82375b7dd4a14a7821"
                                                :subdir "spices/manifold"}
                         "manifold-raylib" #map{:url "https://github.com/turmeric-lang/turmeric-spices"
-                                               :ref "062570bff35ee860e17c52fc833694fb5fb8fb05"
+                                               :ref "6f6565a48d8eb62583213c82375b7dd4a14a7821"
                                                :subdir "spices/manifold-raylib"}})
 
 (defmodule manifold-gyroid

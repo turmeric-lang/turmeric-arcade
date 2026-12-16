@@ -14,7 +14,7 @@ TURMERIC_REF=feb607395c2b1f117a27fe761537febd2d3e14a9
 # ecs-raylib manifold manifold-raylib) are packaged beside the engine: for
 # now the head of turmeric-spices#141, which adds manifold-raylib and its
 # web shaders; it moves to that PR's merge commit before this merges.
-SPICES_REF=062570bff35ee860e17c52fc833694fb5fb8fb05
+SPICES_REF=6f6565a48d8eb62583213c82375b7dd4a14a7821
 # raylib, at the ref the raylib spice's :cmake-deps pins.
 RAYLIB_REF=5.5
 # Manifold, at the ref the manifold spice's :cmake-deps pins.  The engine

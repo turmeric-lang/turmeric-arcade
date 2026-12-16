@@ -9,13 +9,13 @@
 ;;; The header names the spices it uses, so the same file runs natively:
 ;;;   tur --enable=script-deps run 14-manifold-twist.tur
 (defscript :spices #map{"raylib"          #map{:url "https://github.com/turmeric-lang/turmeric-spices"
-                                               :ref "6f6565a48d8eb62583213c82375b7dd4a14a7821"
+                                               :ref "93e91d822c0ea09f03aeb33543e9e0381fad6cfa"
                                                :subdir "spices/raylib"}
                         "manifold"        #map{:url "https://github.com/turmeric-lang/turmeric-spices"
-                                               :ref "6f6565a48d8eb62583213c82375b7dd4a14a7821"
+                                               :ref "93e91d822c0ea09f03aeb33543e9e0381fad6cfa"
                                                :subdir "spices/manifold"}
                         "manifold-raylib" #map{:url "https://github.com/turmeric-lang/turmeric-spices"
-                                               :ref "6f6565a48d8eb62583213c82375b7dd4a14a7821"
+                                               :ref "93e91d822c0ea09f03aeb33543e9e0381fad6cfa"
                                                :subdir "spices/manifold-raylib"}})
 
 (defmodule manifold-twist

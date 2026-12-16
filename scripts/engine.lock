@@ -3,18 +3,15 @@
 # TURMERIC_REF is the turmeric-lang/turmeric commit whose tur_wasm_arcade
 # target builds the engine: the JSPI browser JIT module with raylib linked in
 # (tools/wasm-jit/arcade/), the spice packages beside it, and the language
-# server's worker with the stock module it runs (turmeric#1445), and since
-# turmeric#1449 each packaged spice's own C (raygui) linked in.  A commit on
-# main: no release tag carries the target yet (v0.73.0 predates it), so this
-# moves to the first one that does.  For now, the head of turmeric#1536,
-# which links Manifold; it moves to that PR's merge commit before this
-# merges.
-TURMERIC_REF=feb607395c2b1f117a27fe761537febd2d3e14a9
+# server's worker with the stock module it runs (turmeric#1445), since
+# turmeric#1449 each packaged spice's own C (raygui) linked in, and since
+# turmeric#1536 Manifold.  A commit on main: no release tag carries the
+# target yet (v0.73.0 predates it), so this moves to the first one that does.
+TURMERIC_REF=d5d4aec96decae325910a9fd63bedd8d0c738f0e
 # The turmeric-spices commit whose spices (raylib math raygui ecs
-# ecs-raylib manifold manifold-raylib) are packaged beside the engine: for
-# now the head of turmeric-spices#141, which adds manifold-raylib and its
-# web shaders; it moves to that PR's merge commit before this merges.
-SPICES_REF=6f6565a48d8eb62583213c82375b7dd4a14a7821
+# ecs-raylib manifold manifold-raylib) are packaged beside the engine;
+# turmeric-spices#141, which adds manifold-raylib and its web shaders.
+SPICES_REF=93e91d822c0ea09f03aeb33543e9e0381fad6cfa
 # raylib, at the ref the raylib spice's :cmake-deps pins.
 RAYLIB_REF=5.5
 # Manifold, at the ref the manifold spice's :cmake-deps pins.  The engine

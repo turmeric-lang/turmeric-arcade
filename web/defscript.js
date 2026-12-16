@@ -90,7 +90,11 @@ export function headerSpices(src) {
     return entries ? entries.map((e) => e.name) : [];
 }
 
-export function entryFor(name, ref) {
+// A spice's header entry: turmeric-spices at `ref`, or, for a spice that
+// says where it lives (an index entry's `source`, {url, ref, subdir}: the
+// arcade's own spices), there.
+export function entryFor(name, ref, source) {
+    if (source) return `"${name}" #map{:url "${source.url}" :ref "${source.ref}" :subdir "${source.subdir}"}`;
     return `"${name}" #map{:url "${SPICES_URL}" :ref "${ref}" :subdir "spices/${name}"}`;
 }
 
@@ -102,10 +106,11 @@ function render(raws) {
 // `src` with its header declaring exactly the offered spices in `names`:
 // entries for spices the menu does not offer are kept as written, a kept
 // offered entry keeps its own text, a new one is pinned to `ref` (the
-// turmeric-spices commit the engine's packages came from).  No entries left
+// turmeric-spices commit the engine's packages came from), or written from
+// its entry in `sources` (name -> {url, ref, subdir}).  No entries left
 // removes the header; none before inserts one after the preamble's #!/#lang
 // lines.  Returns null when the existing header cannot be read.
-export function setHeaderSpices(src, names, offered, ref) {
+export function setHeaderSpices(src, names, offered, ref, sources = new Map()) {
     const want = new Set(names);
     const h = findHeader(src);
     const existing = h ? headerEntries(src.slice(h.start, h.end)) : [];
@@ -113,7 +118,7 @@ export function setHeaderSpices(src, names, offered, ref) {
     const kept = existing.filter((e) => !offered.includes(e.name) || want.has(e.name));
     const have = new Set(kept.map((e) => e.name));
     const raws = kept.map((e) => e.raw)
-        .concat(names.filter((n) => !have.has(n)).map((n) => entryFor(n, ref)));
+        .concat(names.filter((n) => !have.has(n)).map((n) => entryFor(n, ref, sources.get(n))));
     if (h) {
         if (!raws.length) return src.slice(0, h.start) + src.slice(h.end).replace(/^[ \t]*\n/, '');
         return src.slice(0, h.start) + render(raws) + src.slice(h.end);

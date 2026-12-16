@@ -54,3 +54,16 @@ test("a name the program defines itself gets no library line", async ({ page }) 
     await expect(h).not.toContainText('clamp a float value');
     await expect(h).not.toContainText("spice's docs");
 });
+
+test("an arcade/screen name's hover has its line from the arcade spice's docs", async ({ page }) => {
+    // Monaco runs neighbouring names into one span, so the name is put
+    // between an operator and a number, where it is a span of its own.
+    await page.evaluate(() => window.arcade.setSource(
+        '(defmodule m\n  (export)\n  (import arcade/screen :refer [screen-width])\n'
+        + '  (defn main [] : int\n    (- screen-width 1)))\n'));
+    await page.click('.monaco-editor .view-lines');
+    await expect(page.locator('#lsp-status')).toHaveAttribute('data-state', 'idle', { timeout: 60_000 });
+    const h = await hoverOn(page, /^\s*screen-width\s*$/);
+    await expect(h).toContainText("the width of the arcade's screen, in pixels: 480");
+    await expect(h).toContainText("from the arcade spice's docs");
+});

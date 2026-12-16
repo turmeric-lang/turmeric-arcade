@@ -86,6 +86,9 @@ done
 # screen mounts after the engine has started.
 rm -rf "$DEST/spices"
 cp -R "$OUT/spices" "$DEST/spices"
+# This repository's own spices (spices/: arcade), packed and listed beside
+# them, their docs added to doc-names.json.
+python3 "$HERE/add-arcade-spices.py" "$TUR" "$DEST"
 grep -q _turi_wasm_lsp_request "$DEST/turmeric.js" || { echo "fetch-engine: turmeric.js carries no language server" >&2; exit 1; }
 grep -q promising "$DEST/turmeric-jit.js" || { echo "fetch-engine: the module is not a JSPI build (no promising export)" >&2; exit 1; }
 printf '{"turmeric":"%s","spices":"%s","raylib":"%s","manifold":"%s","version":"%s","built":"%s"}\n' \

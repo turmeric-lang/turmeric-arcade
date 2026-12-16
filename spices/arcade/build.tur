@@ -1,0 +1,7 @@
+(defpackage tur-arcade
+  :name "tur-arcade"
+  :version "0.1.0"
+  :description "The size and frame rate of turmeric-arcade's screen pane, for programs to draw to"
+  :license "MIT"
+  :repository "https://github.com/turmeric-lang/turmeric-arcade"
+  :exports #map{"arcade/screen" ["screen-width" "screen-height" "target-fps"]})

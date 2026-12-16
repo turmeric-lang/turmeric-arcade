@@ -15,7 +15,10 @@
 ;;; Runs natively too: tur --enable=script-deps run 10-life.tur
 (defscript :spices #map{"raylib" #map{:url "https://github.com/turmeric-lang/turmeric-spices"
                                       :ref "be6690dcecfe52b7753147e6e5d1504fc18fa309"
-                                      :subdir "spices/raylib"}})
+                                      :subdir "spices/raylib"}
+                        "arcade" #map{:url "https://github.com/turmeric-lang/turmeric-arcade"
+                                      :ref "main"
+                                      :subdir "spices/arcade"}})
 
 (defmodule life
   (export)
@@ -26,11 +29,14 @@
   (import raylib/input  :refer [is-key-pressed is-mouse-button-pressed])
   (import raylib/color  :refer [color raywhite])
   (import raylib/types  :refer [Color])
+  (import arcade/screen :refer [screen-width screen-height])
   (load "stdlib/str-build.tur")   ; int->str, str-concat
 
   (def W 64) (def H 36)
   (def size 6)                         ; a cell is 6 px and a 1 px gap
-  (def left 16) (def top 9)            ; the grid, centred in 480x270
+  ;; The grid, centred in the pane (each cell and its gap is size + 1 px).
+  (def left (/ (- screen-width (* W (+ size 1))) 2))
+  (def top (/ (- screen-height (* H (+ size 1))) 2))
   (def key-space 32) (def key-r 82)
 
   ;; The mouse, in pixels. A few lines of C, compiled with the program.
@@ -109,7 +115,7 @@
     0)
 
   (defn main [] : int
-    (init-window 480 270 "life")
+    (init-window screen-width screen-height "life")
     (set-target-fps 30)
     (let [bg    (raywhite)
           alive (color 30 120 80 255)

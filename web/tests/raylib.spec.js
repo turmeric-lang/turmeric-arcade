@@ -40,8 +40,10 @@ async function open(page) {
 const run = (page, src) => page.evaluate((s) => window.arcade.run(s), src);
 
 // Waits for the engine's boot line; skips the test when the engine has no
-// raylib (a plain JIT module).
-async function bootedWithRaylib(page) {
+// raylib (a plain JIT module).  `spices` is what the program mounts: raylib
+// and its dep math, and arcade for an example that sizes its window from
+// arcade/screen.
+async function bootedWithRaylib(page, spices = ['math', 'raylib']) {
     await page.waitForFunction(() => !!window.arcade.lastBoot, null, { timeout: 45_000 });
     const boot = await page.evaluate(() => window.arcade.lastBoot);
     expect(boot.ok, boot.error).toBe(true);
@@ -49,8 +51,7 @@ async function bootedWithRaylib(page) {
     const why = `the engine carries no raylib (offered: ${offered.join(', ') || 'none'})`;
     if (process.env.CI) expect(offered, why).toContain('raylib');
     test.skip(!offered.includes('raylib'), why);
-    // The program imports raylib, so raylib and its dep math are mounted.
-    expect(boot.spices).toEqual(['math', 'raylib']);
+    expect([...boot.spices].sort()).toEqual(spices);
 }
 
 // The frame as raylib left it: a pixel of the clear colour and whether any
@@ -77,7 +78,7 @@ const HELLO = example('01-hello-raylib');
 test('the quick-start program draws its text (struct by value: Color)', async ({ page }) => {
     await open(page);
     await run(page, HELLO);
-    await bootedWithRaylib(page);
+    await bootedWithRaylib(page, ['arcade', 'math', 'raylib']);
     // raylib's own log reaches the console: the window and the GL device.
     await expect(consoleEl(page)).toContainText('Device initialized successfully', { timeout: 60_000 });
     await expect(consoleEl(page)).not.toContainText('Error');
@@ -96,7 +97,7 @@ test('the quick-start program draws its text (struct by value: Color)', async ({
 test('the blocking loop yields every frame under JSPI and Stop ends it', async ({ page }) => {
     await open(page);
     await run(page, example('02-frame-counter'));
-    await bootedWithRaylib(page);
+    await bootedWithRaylib(page, ['arcade', 'math', 'raylib']);
     // Lines arrive while the loop runs: each is 30 frames later than the last,
     // so the loop is yielding (raylib's sleep suspends) rather than blocking.
     await expect(consoleEl(page)).toContainText('\n60', { timeout: 60_000 });
@@ -113,7 +114,7 @@ test('the blocking loop yields every frame under JSPI and Stop ends it', async (
 test('callback mode: run-main-loop keeps drawing after main has unwound', async ({ page }) => {
     await open(page);
     await run(page, example('03-main-loop-callback'));
-    await bootedWithRaylib(page);
+    await bootedWithRaylib(page, ['arcade', 'math', 'raylib']);
     // emscripten_set_main_loop(..., 1) unwinds out of main: the shell reports
     // that as the loop running, not as a trap or an exit ...
     await expect(consoleEl(page).locator('.engine')).toContainText('main loop running', { timeout: 60_000 });

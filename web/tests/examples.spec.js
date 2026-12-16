@@ -85,7 +85,7 @@ const noErrors = async (page) => expect(await consoleEl(page).locator('.err').co
 const ORANGE = [255, 161, 0];
 
 test('bouncing-ball: the ball moves, and R puts it back', async ({ page }) => {
-    await runExample(page, '07-bouncing-ball', ['math', 'raylib']);
+    await runExample(page, '07-bouncing-ball', ['arcade', 'math', 'raylib']);
     await expect.poll(async () => (await find(page, ORANGE)).n, { timeout: 15_000 }).toBeGreaterThan(200);
     const a = await find(page, ORANGE);
     await page.waitForTimeout(500);
@@ -102,7 +102,7 @@ test('bouncing-ball: the ball moves, and R puts it back', async ({ page }) => {
 });
 
 test('bouncing-ball-callback: main returns and the browser keeps calling the frame', async ({ page }) => {
-    await runExample(page, '08-bouncing-ball-callback', ['math', 'raylib']);
+    await runExample(page, '08-bouncing-ball-callback', ['arcade', 'math', 'raylib']);
     await expect(consoleEl(page).locator('.engine')).toContainText('main loop running', { timeout: 60_000 });
     await expect.poll(async () => (await find(page, ORANGE)).n, { timeout: 15_000 }).toBeGreaterThan(200);
     const a = await find(page, ORANGE);
@@ -113,7 +113,7 @@ test('bouncing-ball-callback: main returns and the browser keeps calling the fra
 });
 
 test('pong: the paddles draw, Space serves and the ball leaves the centre', async ({ page }) => {
-    await runExample(page, '09-pong', ['math', 'raylib']);
+    await runExample(page, '09-pong', ['arcade', 'math', 'raylib']);
     const PADDLE = [40, 60, 160], BALL = [230, 90, 30];
     await expect.poll(async () => (await find(page, PADDLE)).n, { timeout: 15_000 }).toBeGreaterThan(2 * 8 * 48 - 50);
     const still = await find(page, BALL);
@@ -127,7 +127,7 @@ test('pong: the paddles draw, Space serves and the ball leaves the centre', asyn
 });
 
 test("life: the page's live counts are a native run's", async ({ page }) => {
-    await runExample(page, '10-life', ['math', 'raylib']);
+    await runExample(page, '10-life', ['arcade', 'math', 'raylib']);
     // From the fixed seed: these are what `tur --enable=script-deps run
     // 10-life.tur` prints natively.
     await expect(consoleEl(page)).toContainText('generation 0: 708', { timeout: 30_000 });
@@ -140,7 +140,7 @@ test("life: the page's live counts are a native run's", async ({ page }) => {
 });
 
 test("raygui-tuner: raygui's panel and colour picker draw beside the ball", async ({ page }) => {
-    await runExample(page, '11-raygui-tuner', ['math', 'raylib', 'raygui']);
+    await runExample(page, '11-raygui-tuner', ['arcade', 'math', 'raylib', 'raygui']);
     await expect.poll(async () => (await find(page, ORANGE, 6)).n, { timeout: 15_000 }).toBeGreaterThan(200);
     // The panel (230,230,235) on the left, and raygui's own drawing in it:
     // the picker's hue bar has a pure red top and a pure blue band.
@@ -155,7 +155,7 @@ test("raygui-tuner: raygui's panel and colour picker draw beside the ball", asyn
 });
 
 test('ecs-circles: 200 entities drawn by the macro-written systems, and they move', async ({ page }) => {
-    await runExample(page, '12-ecs-circles', ['math', 'raylib', 'ecs', 'ecs-raylib']);
+    await runExample(page, '12-ecs-circles', ['arcade', 'math', 'raylib', 'ecs', 'ecs-raylib']);
     const BLUE = [0, 121, 241];
     await expect.poll(async () => (await find(page, BLUE, 6)).n, { timeout: 30_000 }).toBeGreaterThan(500);
     const a = await find(page, BLUE, 6);

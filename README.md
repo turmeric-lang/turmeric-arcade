@@ -200,11 +200,22 @@ suite skips with a notice (in CI it fails: a missing engine is a broken
 build). The recipes are thin wrappers: `scripts/fetch-engine.sh` and the
 `npm` scripts in `web/` work on their own too.
 
+### Deploying
+
+The **Deploy** workflow (`.github/workflows/deploy.yml`) deploys `main` to
+play.turmeric-lang.com: Actions > Deploy > Run workflow, or
+`gh workflow run deploy.yml`. It builds the engine from `engine.lock`, runs
+the Playwright suite, builds the site, and only then runs `wrangler deploy`.
+It needs the repository secrets `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID`. `just deploy` deploys a local checkout without the
+gate.
+
 ## Layout
 
 ```
 scripts/engine.lock        the turmeric, turmeric-spices and raylib refs and emsdk version the engine is built from
 Justfile                   the common tasks (`just` lists them)
+.github/workflows/         ci.yml (engine, tests, build on every push and PR); deploy.yml (manual deploy)
 scripts/fetch-engine.sh    builds the engine into web/public/engine/ (with spices/ and spices.js)
 scripts/add-arcade-spices.py  packs spices/ beside the engine's packages, with their hover docs
 spices/arcade/             the arcade spice: arcade/screen's screen-width, screen-height, target-fps

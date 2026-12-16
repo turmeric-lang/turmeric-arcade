@@ -2,8 +2,8 @@ name: CI
 
 # Build the engine from the turmeric commit scripts/engine.lock pins, run the
 # page's Playwright suite against it, and make the production build.  No
-# deploy here: `npm run deploy` from web/ (wrangler, authenticated) does that
-# until a deploy workflow exists.
+# deploy here: deploy.yml does that, run by hand, with these same steps as its
+# gate -- keep the two in step.
 
 on:
   push:

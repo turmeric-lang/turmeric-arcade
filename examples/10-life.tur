@@ -13,31 +13,38 @@
 ;;; the wrap out of the inner loop would buy some back.
 ;;;
 ;;; Runs natively too: tur --enable=script-deps run 10-life.tur
-(defscript :spices #map{"raylib" #map{:url "https://github.com/turmeric-lang/turmeric-spices"
-                                      :ref "be6690dcecfe52b7753147e6e5d1504fc18fa309"
-                                      :subdir "spices/raylib"}
-                        "arcade" #map{:url "https://github.com/turmeric-lang/turmeric-arcade"
-                                      :ref "main"
-                                      :subdir "spices/arcade"}})
+(defscript
+  :spices #map{
+    "raylib" #map{
+      :url    "https://github.com/turmeric-lang/turmeric-spices"
+      :ref    "be6690dcecfe52b7753147e6e5d1504fc18fa309"
+      :subdir "spices/raylib"}
+    "arcade" #map{
+      :url    "https://github.com/turmeric-lang/turmeric-arcade"
+      :ref    "main"
+      :subdir "spices/arcade"}})
 
 (defmodule life
   (export)
-  (import raylib/core   :refer [init-window window-should-close begin-drawing
-                                end-drawing clear-background set-target-fps])
+  (import raylib/core
+    :refer [init-window window-should-close begin-drawing end-drawing
+            clear-background set-target-fps])
   (import raylib/shapes :refer [draw-rectangle])
-  (import raylib/text   :refer [draw-text])
-  (import raylib/input  :refer [is-key-pressed is-mouse-button-pressed])
-  (import raylib/color  :refer [color raywhite])
-  (import raylib/types  :refer [Color])
+  (import raylib/text :refer [draw-text])
+  (import raylib/input :refer [is-key-pressed is-mouse-button-pressed])
+  (import raylib/color :refer [color raywhite])
+  (import raylib/types :refer [Color])
   (import arcade/screen :refer [screen-width screen-height])
-  (load "stdlib/str-build.tur")   ; int->str, str-concat
+  (load "stdlib/str-build.tur") ; int->str, str-concat
 
-  (def W 64) (def H 36)
-  (def size 6)                         ; a cell is 6 px and a 1 px gap
+  (def W 64)
+  (def H 36)
+  (def size 6) ; a cell is 6 px and a 1 px gap
   ;; The grid, centred in the pane (each cell and its gap is size + 1 px).
   (def left (/ (- screen-width (* W (+ size 1))) 2))
   (def top (/ (- screen-height (* H (+ size 1))) 2))
-  (def key-space 32) (def key-r 82)
+  (def key-space 32)
+  (def key-r 82)
 
   ;; The mouse, in pixels. A few lines of C, compiled with the program.
   (defn mouse-x [] : int
@@ -55,9 +62,14 @@
     (vec-get g (+ (* (mod (+ y H) H) W) (mod (+ x W) W))))
 
   (defn neighbours [g : (Vec int) x : int y : int] : int
-    (+ (cell g (- x 1) (- y 1)) (cell g x (- y 1)) (cell g (+ x 1) (- y 1))
-       (cell g (- x 1) y)                         (cell g (+ x 1) y)
-       (cell g (- x 1) (+ y 1)) (cell g x (+ y 1)) (cell g (+ x 1) (+ y 1))))
+    (+ (cell g (- x 1) (- y 1))
+      (cell g x (- y 1))
+      (cell g (+ x 1) (- y 1))
+      (cell g (- x 1) y)
+      (cell g (+ x 1) y)
+      (cell g (- x 1) (+ y 1))
+      (cell g x (+ y 1))
+      (cell g (+ x 1) (+ y 1))))
 
   ;; One generation, from src into dst.
   (defn step [src : (Vec int) dst : (Vec int)] : int
@@ -67,13 +79,16 @@
           (while (< x W)
             (let [n (neighbours src x y)
                   a (cell src x y)]
-              (vec-set! dst (+ (* y W) x) (if (or (= n 3) (and (= a 1) (= n 2))) 1 0)))
+              (vec-set! dst
+                (+ (* y W) x)
+                (if (or (= n 3) (and (= a 1) (= n 2))) 1 0)))
             (set! x (+ x 1))))
         (set! y (+ y 1))))
     0)
 
   (defn live [g : (Vec int)] : int
-    (let [^mut i 0 ^mut n 0]
+    (let [^mut i 0
+          ^mut n 0]
       (while (< i (* W H))
         (set! n (+ n (vec-get g i)))
         (set! i (+ i 1)))
@@ -82,7 +97,8 @@
   ;; A field about 30% alive, from a linear congruential generator; returns
   ;; the seed to start the next one from.
   (defn scatter [g : (Vec int) seed : int] : int
-    (let [^mut s seed ^mut i 0]
+    (let [^mut s seed
+          ^mut i 0]
       (while (< i (* W H))
         (set! s (mod (+ (* s 1103515245) 12345) 2147483648))
         (vec-set! g i (if (< (mod (/ s 65536) 100) 30) 1 0))
@@ -95,8 +111,11 @@
         (let [^mut x 0]
           (while (< x W)
             (when (= 1 (vec-get g (+ (* y W) x)))
-              (draw-rectangle (+ left (* x (+ size 1))) (+ top (* y (+ size 1)))
-                              size size alive))
+              (draw-rectangle (+ left (* x (+ size 1)))
+                (+ top (* y (+ size 1)))
+                size
+                size
+                alive))
             (set! x (+ x 1))))
         (set! y (+ y 1))))
     0)
@@ -110,25 +129,26 @@
     0)
 
   (defn report [gen : int g : (Vec int)] : int
-    (println (str-concat "generation " (str-concat (int->str gen)
-                                                   (str-concat ": " (int->str (live g))))))
+    (println (str-concat "generation "
+               (str-concat (int->str gen)
+                 (str-concat ": " (int->str (live g))))))
     0)
 
   (defn main [] : int
     (init-window screen-width screen-height "life")
     (set-target-fps 30)
-    (let [bg    (raywhite)
-          alive (color 30 120 80 255)
-          dim   (color 120 120 120 255)
-          a     (vec-new)
-          b     (vec-new)
+    (let [bg     (raywhite)
+          alive  (color 30 120 80 255)
+          dim    (color 120 120 120 255)
+          a      (vec-new)
+          b      (vec-new)
           ^mut i 0]
       (while (< i (* W H))
         (vec-push! a 0)
         (vec-push! b 0)
         (set! i (+ i 1)))
-      (let [^mut seed (scatter a 12345)
-            ^mut gen 0
+      (let [^mut seed   (scatter a 12345)
+            ^mut gen    0
             ^mut paused false]
         (report gen a)
         (while (not (window-should-close))

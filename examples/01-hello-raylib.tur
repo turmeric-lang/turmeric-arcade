@@ -6,10 +6,11 @@
 ;;; are fetched from the engine's packages when you press Run.
 (defmodule hello
   (export)
-  (import raylib/core   :refer [init-window window-should-close begin-drawing
-                                end-drawing clear-background])
-  (import raylib/text   :refer [draw-text])
-  (import raylib/color  :refer [raywhite black])
+  (import raylib/core
+    :refer [init-window window-should-close begin-drawing end-drawing
+            clear-background])
+  (import raylib/text :refer [draw-text])
+  (import raylib/color :refer [raywhite black])
   (import arcade/screen :refer [screen-width screen-height])
 
   (defn main [] : int

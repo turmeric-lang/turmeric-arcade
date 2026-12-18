@@ -6,29 +6,37 @@
 ;;; score line is rebuilt only when a point is scored, not every frame.
 ;;;
 ;;; Runs natively too: tur --enable=script-deps run 09-pong.tur
-(defscript :spices #map{"raylib" #map{:url "https://github.com/turmeric-lang/turmeric-spices"
-                                      :ref "be6690dcecfe52b7753147e6e5d1504fc18fa309"
-                                      :subdir "spices/raylib"}
-                        "arcade" #map{:url "https://github.com/turmeric-lang/turmeric-arcade"
-                                      :ref "main"
-                                      :subdir "spices/arcade"}})
+(defscript
+  :spices #map{
+    "raylib" #map{
+      :url    "https://github.com/turmeric-lang/turmeric-spices"
+      :ref    "be6690dcecfe52b7753147e6e5d1504fc18fa309"
+      :subdir "spices/raylib"}
+    "arcade" #map{
+      :url    "https://github.com/turmeric-lang/turmeric-arcade"
+      :ref    "main"
+      :subdir "spices/arcade"}})
 
 (defmodule pong
   (export)
-  (load "stdlib/math.tur")        ; float->int, fabs
-  (load "stdlib/str-build.tur")   ; int->str, str-concat
-  (import raylib/core   :refer [init-window window-should-close begin-drawing
-                                end-drawing clear-background set-target-fps
-                                get-frame-time])
+  (load "stdlib/math.tur") ; float->int, fabs
+  (load "stdlib/str-build.tur") ; int->str, str-concat
+  (import raylib/core
+    :refer [init-window window-should-close begin-drawing end-drawing
+            clear-background set-target-fps get-frame-time])
   (import raylib/shapes :refer [draw-circle draw-rectangle])
-  (import raylib/text   :refer [draw-text measure-text])
-  (import raylib/input  :refer [is-key-down is-key-pressed])
-  (import raylib/color  :refer [color raywhite black gray])
+  (import raylib/text :refer [draw-text measure-text])
+  (import raylib/input :refer [is-key-down is-key-pressed])
+  (import raylib/color :refer [color raywhite black gray])
   (import arcade/screen :refer [screen-width screen-height target-fps])
 
-  (def key-space 32) (def key-w 87) (def key-s 83)
-  (def key-up 265) (def key-down 264)
-  (def pad-w 8) (def pad-h 48)
+  (def key-space 32)
+  (def key-w 87)
+  (def key-s 83)
+  (def key-up 265)
+  (def key-down 264)
+  (def pad-w 8)
+  (def pad-h 48)
   (def pad-speed 260.0)
   ;; Each paddle's left edge, 16 px in from its side of the pane.
   (def left-x 16.0)
@@ -43,16 +51,16 @@
   ;; A paddle's next y: moved by its keys, kept inside the pane.
   (defn move-paddle [y : float up : int down : int dt : float] : float
     (let [^mut ny y]
-      (when (is-key-down up)   (set! ny (- ny (* pad-speed dt))))
+      (when (is-key-down up) (set! ny (- ny (* pad-speed dt))))
       (when (is-key-down down) (set! ny (+ ny (* pad-speed dt))))
-      (cond (< ny 0.0)   0.0
-            (> ny paddle-max) paddle-max
-            :else        ny)))
+      (cond (< ny 0.0) 0.0 (> ny paddle-max) paddle-max :else ny)))
 
   ;; Does the ball at (bx, by) touch the paddle whose top-left is (px, py)?
   (defn hits? [bx : float by : float px : float py : float] : bool
-    (and (> (+ bx radius) px) (< (- bx radius) (+ px 8.0))
-         (> (+ by radius) py) (< (- by radius) (+ py 48.0))))
+    (and (> (+ bx radius) px)
+      (< (- bx radius) (+ px 8.0))
+      (> (+ by radius) py)
+      (< (- by radius) (+ py 48.0))))
 
   (defn score-line [l : int r : int] : cstr
     (str-concat (int->str l) (str-concat "   " (int->str r))))
@@ -60,22 +68,22 @@
   (defn main [] : int
     (init-window screen-width screen-height "pong")
     (set-target-fps target-fps)
-    (let [bg      (raywhite)
-          ink     (black)
-          dim     (gray)
-          paddle  (color 40 60 160 255)
-          ball    (color 230 90 30 255)
-          ^mut lp (/ paddle-max 2.0)             ; paddle tops
-          ^mut rp (/ paddle-max 2.0)
-          ^mut bx (/ court-w 2.0)
-          ^mut by (/ court-h 2.0)
-          ^mut vx 0.0
-          ^mut vy 0.0
-          ^mut serving true
-          ^mut serve-dir 1.0                     ; towards whoever lost the point
-          ^mut ls 0
-          ^mut rs 0
-          ^mut score (score-line 0 0)]
+    (let [bg             (raywhite)
+          ink            (black)
+          dim            (gray)
+          paddle         (color 40 60 160 255)
+          ball           (color 230 90 30 255)
+          ^mut lp        (/ paddle-max 2.0) ; paddle tops
+          ^mut rp        (/ paddle-max 2.0)
+          ^mut bx        (/ court-w 2.0)
+          ^mut by        (/ court-h 2.0)
+          ^mut vx        0.0
+          ^mut vy        0.0
+          ^mut serving   true
+          ^mut serve-dir 1.0 ; towards whoever lost the point
+          ^mut ls        0
+          ^mut rs        0
+          ^mut score     (score-line 0 0)]
       (while (not (window-should-close))
         (let [dt (get-frame-time)]
           (set! lp (move-paddle lp key-w key-s dt))
@@ -90,7 +98,8 @@
           ;; towards it, so a ball inside a paddle cannot stick there. Where
           ;; it meets the paddle sets the new angle, and every return is a
           ;; little faster.
-          (when (or (and (< by radius) (< vy 0.0)) (and (> by (- court-h radius)) (> vy 0.0)))
+          (when (or (and (< by radius) (< vy 0.0))
+                  (and (> by (- court-h radius)) (> vy 0.0)))
             (set! vy (- 0.0 vy)))
           (when (and (< vx 0.0) (hits? bx by left-x lp))
             (set! vx (* 1.05 (fabs vx)))
@@ -101,22 +110,41 @@
           ;; A point: the ball left the pane.
           (when (or (< bx 0.0) (> bx court-w))
             (if (< bx 0.0)
-              (do (set! rs (+ rs 1)) (set! serve-dir -1.0))
-              (do (set! ls (+ ls 1)) (set! serve-dir 1.0)))
+              (do
+                (set! rs (+ rs 1))
+                (set! serve-dir -1.0))
+              (do
+                (set! ls (+ ls 1))
+                (set! serve-dir 1.0)))
             (set! score (score-line ls rs))
-            (set! bx (/ court-w 2.0)) (set! by (/ court-h 2.0)) (set! vx 0.0) (set! vy 0.0)
+            (set! bx (/ court-w 2.0))
+            (set! by (/ court-h 2.0))
+            (set! vx 0.0)
+            (set! vy 0.0)
             (set! serving true))
           (begin-drawing)
           (clear-background bg)
-          (let [^mut dash 0]                     ; the centre line
+          (let [^mut dash 0] ; the centre line
             (while (< dash screen-height)
               (draw-rectangle (- mid-x 1) dash 2 10 dim)
               (set! dash (+ dash 20))))
           (draw-text score (- mid-x (/ (measure-text score 30) 2)) 12 30 ink)
-          (draw-rectangle (float->int left-x) (float->int lp) pad-w pad-h paddle)
-          (draw-rectangle (float->int right-x) (float->int rp) pad-w pad-h paddle)
+          (draw-rectangle (float->int left-x)
+            (float->int lp)
+            pad-w
+            pad-h
+            paddle)
+          (draw-rectangle (float->int right-x)
+            (float->int rp)
+            pad-w
+            pad-h
+            paddle)
           (draw-circle (float->int bx) (float->int by) radius ball)
           (when serving
-            (draw-text "SPACE to serve" (- mid-x (/ (measure-text "SPACE to serve" 16) 2)) 200 16 dim))
+            (draw-text "SPACE to serve"
+              (- mid-x (/ (measure-text "SPACE to serve" 16) 2))
+              200
+              16
+              dim))
           (end-drawing))))
     0))

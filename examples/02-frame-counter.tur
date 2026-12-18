@@ -5,9 +5,10 @@
 ;;; going, because each frame yields to the page.
 (defmodule frames
   (export)
-  (import raylib/core   :refer [init-window window-should-close begin-drawing
-                                end-drawing clear-background])
-  (import raylib/color  :refer [raywhite])
+  (import raylib/core
+    :refer [init-window window-should-close begin-drawing end-drawing
+            clear-background])
+  (import raylib/color :refer [raywhite])
   (import arcade/screen :refer [screen-width screen-height])
 
   (defn main [] : int

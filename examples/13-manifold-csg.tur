@@ -7,33 +7,41 @@
 ;;;
 ;;; The header names the spices it uses, so the same file runs natively:
 ;;;   tur --enable=script-deps run 13-manifold-csg.tur
-(defscript :spices #map{"raylib"          #map{:url "https://github.com/turmeric-lang/turmeric-spices"
-                                               :ref "93e91d822c0ea09f03aeb33543e9e0381fad6cfa"
-                                               :subdir "spices/raylib"}
-                        "manifold"        #map{:url "https://github.com/turmeric-lang/turmeric-spices"
-                                               :ref "93e91d822c0ea09f03aeb33543e9e0381fad6cfa"
-                                               :subdir "spices/manifold"}
-                        "manifold-raylib" #map{:url "https://github.com/turmeric-lang/turmeric-spices"
-                                               :ref "93e91d822c0ea09f03aeb33543e9e0381fad6cfa"
-                                               :subdir "spices/manifold-raylib"}
-                        "arcade"          #map{:url "https://github.com/turmeric-lang/turmeric-arcade"
-                                               :ref "main"
-                                               :subdir "spices/arcade"}})
+(defscript
+  :spices #map{
+    "raylib"          #map{
+      :url    "https://github.com/turmeric-lang/turmeric-spices"
+      :ref    "93e91d822c0ea09f03aeb33543e9e0381fad6cfa"
+      :subdir "spices/raylib"}
+    "manifold"        #map{
+      :url    "https://github.com/turmeric-lang/turmeric-spices"
+      :ref    "93e91d822c0ea09f03aeb33543e9e0381fad6cfa"
+      :subdir "spices/manifold"}
+    "manifold-raylib" #map{
+      :url    "https://github.com/turmeric-lang/turmeric-spices"
+      :ref    "93e91d822c0ea09f03aeb33543e9e0381fad6cfa"
+      :subdir "spices/manifold-raylib"}
+    "arcade"          #map{
+      :url    "https://github.com/turmeric-lang/turmeric-arcade"
+      :ref    "main"
+      :subdir "spices/arcade"}})
 
 (defmodule manifold-csg
   (export)
-  (import manifold/types        :refer [Solid])
-  (import manifold/solid        :refer [cube sphere cylinder intersection difference union
-                                        rotate solid-free volume genus])
-  (import manifold-raylib/view  :refer [solid->model unload-solid-model frame-camera])
-  (import raylib/core           :refer [init-window window-should-close begin-drawing
-                                        end-drawing clear-background set-target-fps
-                                        begin-mode-3d end-mode-3d])
-  (import raylib/camera         :refer [update-camera])
-  (import raylib/models         :refer [draw-model])
-  (import raylib/text           :refer [draw-text])
-  (import raylib/color          :refer [color white])
-  (import arcade/screen         :refer [screen-width screen-height target-fps])
+  (import manifold/types :refer [Solid])
+  (import manifold/solid
+    :refer [cube sphere cylinder intersection difference union rotate solid-free
+            volume genus])
+  (import manifold-raylib/view
+    :refer [solid->model unload-solid-model frame-camera])
+  (import raylib/core
+    :refer [init-window window-should-close begin-drawing end-drawing
+            clear-background set-target-fps begin-mode-3d end-mode-3d])
+  (import raylib/camera :refer [update-camera])
+  (import raylib/models :refer [draw-model])
+  (import raylib/text :refer [draw-text])
+  (import raylib/color :refer [color white])
+  (import arcade/screen :refer [screen-width screen-height target-fps])
 
   (def camera-orbital 2)
 
@@ -42,8 +50,8 @@
 
   (defn part [] : Solid
     (difference (intersection (cube 2.0 2.0 2.0 true) (sphere 1.35 64))
-                (union (union (drill) (rotate (drill) 90.0 0.0 0.0))
-                       (rotate (drill) 0.0 90.0 0.0))))
+      (union (union (drill) (rotate (drill) 90.0 0.0 0.0))
+        (rotate (drill) 0.0 90.0 0.0))))
 
   (defn main [] : int
     (init-window screen-width screen-height "manifold csg")
